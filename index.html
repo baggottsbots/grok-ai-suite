@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- BASE:START (managed by Coding Agent — do not edit) -->
+<base href="/grok-ai-suite/">
+<!-- BASE:END -->
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <meta name="log-webhook-url" content="https://paymegpt.com/api/webhooks/flow/3091/3840158cd83ffc6eacc82b263de7231953a0b9d73d5be488b11ea9aa91730772">
+
+<!-- SEO Meta Tags -->
+<title>Grok Chat &amp; Image Generator</title>
+<meta property="og:title" content="Grok Chat &amp; Image Generator" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Grok Chat &amp; Image Generator" />
+<!-- End SEO Meta Tags -->
+
+<meta name="llm-proxy-url" content="https://paymegpt.com/api/landing-pages/public/lp-mp9v1exf-rbkz6/llm">
+<meta name="llm-providers" content="xai">
+<meta name="llm-gate-required" content="false">
+
+<script data-field-replace>
+(function(){
+  var params=new URLSearchParams(window.location.search);
+  var fields={};
+  var paramMap={
+    'first_name':'firstName','last_name':'lastName','full_name':'fullName',
+    'email':'email','phone':'phone','company':'company',
+    'city':'city','state':'state','country':'country'
+  };
+  var skipTags={'SCRIPT':1,'STYLE':1,'NOSCRIPT':1,'TEXTAREA':1,'CODE':1,'PRE':1};
+  var hasUrlFields=false;
+  for(var p in paramMap){
+    var v=params.get(p);
+    if(v){fields[paramMap[p]]=v;hasUrlFields=true;}
+  }
+  var contactId=params.get('contact_id');
+  function esc(s){
+    if(!s)return s;
+    var d=document.createElement('div');
+    d.appendChild(document.createTextNode(s));
+    return d.innerHTML;
+  }
+  function doReplace(data){
+    var r={};
+    r['{{full_name}}']=esc(((data.firstName||'')+' '+(data.lastName||'')).trim()||((data.fullName||data.name)||''));
+    r['{{first_name}}']=esc(data.firstName||(data.name?data.name.split(' ')[0]:'')||'');
+    r['{{last_name}}']=esc(data.lastName||(data.name&&data.name.indexOf(' ')>-1?data.name.substring(data.name.indexOf(' ')+1):'')||'');
+    r['{{email}}']=esc(data.email||'');
+    r['{{phone}}']=esc(data.phone||'');
+    r['{{company}}']=esc(data.company||'');
+    r['{{city}}']=esc(data.city||'');
+    r['{{state}}']=esc(data.state||'');
+    r['{{country}}']=esc(data.country||'');
+    r['{{date}}']=new Date().toLocaleDateString();
+    r['{{time}}']=new Date().toLocaleTimeString();
+    r['{{location}}']=[data.city,data.state,data.country].filter(Boolean).join(', ');
+    r['{{tracking_id}}']=esc(data.trackingId||'');
+    r['{{lastClickedProduct}}']=esc(data.lastClickedProduct||'');
+    r['{{lastProductClickDate}}']=esc(data.lastProductClickDate||'');
+    r['{{lastClickedProductPrice}}']=esc(data.lastClickedProductPrice||'');
+    r['{{lastClickedProductURL}}']=esc(data.lastClickedProductURL||'');
+    r['{{productsClickedCount}}']=esc(data.productsClickedCount||'0');
+    r['{{ip_address}}']=esc(data.ipAddress||'');
+    r['{{ip}}']=esc(data.ipAddress||'');
+    if(data.customFields){
+      for(var k in data.customFields){
+        r['{{'+k+'}}']=esc(String(data.customFields[k]||''));
+      }
+    }
+    params.forEach(function(v,k){
+      if(!paramMap[k]&&k!=='contact_id'&&k!=='page_id'&&k.indexOf('utm_')!==0){
+        r['{{'+k+'}}']=esc(v);
+      }
+    });
+    var hasValues=false;
+    for(var key in r){if(r[key]){hasValues=true;break;}}
+    if(!hasValues)return;
+    var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{
+      acceptNode:function(n){
+        var p=n.parentNode;
+        if(p&&skipTags[p.nodeName])return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    var node;
+    while(node=walker.nextNode()){
+      var txt=node.nodeValue;
+      if(txt&&txt.indexOf('{{')>-1){
+        var changed=txt;
+        for(var ph in r){
+          if(r[ph]&&changed.indexOf(ph)>-1){
+            changed=changed.split(ph).join(r[ph]);
+          }
+        }
+        if(changed!==txt)node.nodeValue=changed;
+      }
+    }
+    var attrs=['value','placeholder','content','alt','title'];
+    attrs.forEach(function(attr){
+      var els=document.querySelectorAll('['+attr+'*="{{"]');
+      for(var i=0;i<els.length;i++){
+        var tag=els[i].tagName;
+        if(skipTags[tag])continue;
+        var val=els[i].getAttribute(attr);
+        if(val){
+          var nv=val;
+          for(var ph in r){
+            if(r[ph]&&nv.indexOf(ph)>-1){
+              nv=nv.split(ph).join(r[ph]);
+            }
+          }
+          if(nv!==val)els[i].setAttribute(attr,nv);
+        }
+      }
+    });
+  }
+  function run(){
+    if(contactId){
+      var xhr=new XMLHttpRequest();
+      xhr.open('GET','https://paymegpt.com/api/landing/context/'+encodeURIComponent(contactId)+'?page_id=4078');
+      xhr.onload=function(){
+        if(xhr.status===200){
+          try{
+            var resp=JSON.parse(xhr.responseText);
+            if(resp.success&&resp.contact){
+              var merged=resp.contact;
+              for(var k in fields){merged[k]=fields[k];}
+              doReplace(merged);
+              return;
+            }
+          }catch(e){}
+        }
+        if(hasUrlFields)doReplace(fields);
+      };
+      xhr.onerror=function(){if(hasUrlFields)doReplace(fields);};
+      xhr.send();
+    }else if(hasUrlFields){
+      doReplace(fields);
+    }
+  }
+  if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',run);}
+  else{run();}
+})();
+</script>
+<script data-payment>
+(function(){
+  var slug='xYqLx5Wp';
+  var apiBase='https://paymegpt.com';
+  function findEmail(){
+    var ids=['email','emailAddress','buyer-email','buyerEmail','user-email','userEmail','checkout-email','customer-email','contact-email'];
+    for(var i=0;i<ids.length;i++){var el=document.getElementById(ids[i]);if(el&&el.value&&el.value.includes('@'))return el.value.trim();}
+    var inputs=document.querySelectorAll('input[type="email"],input[name*="email"],input[placeholder*="email"],input[placeholder*="Email"]');
+    for(var j=0;j<inputs.length;j++){if(inputs[j].value&&inputs[j].value.includes('@'))return inputs[j].value.trim();}
+    return '';
+  }
+  function findName(){
+    var ids=['name','fullName','full-name','buyer-name','buyerName','customer-name','userName','user-name'];
+    for(var i=0;i<ids.length;i++){var el=document.getElementById(ids[i]);if(el&&el.value)return el.value.trim();}
+    var inputs=document.querySelectorAll('input[name*="name"]:not([name*="email"]):not([type="email"]),input[placeholder*="name"]:not([placeholder*="email"]):not([type="email"]),input[placeholder*="Name"]:not([type="email"])');
+    for(var j=0;j<inputs.length;j++){if(inputs[j].value)return inputs[j].value.trim();}
+    return '';
+  }
+  var __realProcessPayment=function(a,b,c,d,e){
+    var amountCents,email,productName,productDescription,customerName,quantity;
+    if(a&&typeof a==='object'){
+      amountCents=a.amountCents;email=a.email;productName=a.productName;
+      productDescription=a.productDescription||'';customerName=a.name||'';quantity=a.quantity||1;
+    }else{
+      amountCents=typeof a==='number'?a:0;productName=typeof b==='string'?b:'';
+      productDescription=typeof c==='string'?c:'';email='';customerName='';quantity=1;
+    }
+    if(!email)email=findEmail();
+    if(!customerName)customerName=findName();
+    if(!productName){alert('Product name is required.');return Promise.reject('no_product_name');}
+    if(!amountCents||amountCents<100){alert('Amount must be at least $1.00');return Promise.reject('invalid_amount');}
+    if(!email){alert('Please enter your email address.');return Promise.reject('no_email');}
+    var successBase=window.location.href.split('?')[0];
+    return fetch(apiBase+'/api/landing-pages/public/'+slug+'/payment/checkout',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({email:email,name:customerName,amountCents:amountCents,productName:productName,productDescription:productDescription,quantity:quantity,successUrl:successBase+'?payment=success&product='+encodeURIComponent(productName)+'&session_id={CHECKOUT_SESSION_ID}',cancelUrl:successBase+'?payment=cancelled'})
+    }).then(function(r){return r.json();}).then(function(d){
+      if(d.checkoutUrl){window.location.href=d.checkoutUrl;}
+      else{alert(d.error||'Failed to process payment');throw new Error(d.error);}
+    });
+  };
+  Object.defineProperty(window,'__processPayment',{value:__realProcessPayment,writable:false,configurable:false});
+  document.addEventListener('DOMContentLoaded',function(){
+    var urlParams=new URLSearchParams(window.location.search);
+    if(urlParams.get('payment')==='success'){
+      var pName=urlParams.get('product')||'your item';
+      var overlay=document.createElement('div');overlay.id='payment-success-overlay';
+      overlay.style.cssText='position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;z-index:999999;font-family:system-ui,-apple-system,sans-serif;';
+      overlay.innerHTML='<div style="background:white;border-radius:16px;padding:40px;max-width:420px;width:90%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,0.15);"><div style="width:64px;height:64px;border-radius:50%;background:#dcfce7;margin:0 auto 20px;display:flex;align-items:center;justify-content:center;"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div><h2 style="margin:0 0 12px;font-size:24px;font-weight:700;color:#111827;">Payment Successful!</h2><p style="margin:0 0 24px;color:#6b7280;font-size:16px;">Thank you for purchasing '+pName.replace(/</g,'&lt;').replace(/>/g,'&gt;')+'.</p><button onclick="document.getElementById(\'payment-success-overlay\').remove();window.history.replaceState({},\'\',window.location.pathname);" style="padding:12px 32px;font-size:16px;font-weight:600;background:#16a34a;color:white;border:none;border-radius:8px;cursor:pointer;">Continue</button></div>';
+      document.body.appendChild(overlay);
+    }
+  });
+})();
+</script></head>
+<body class="bg-gradient-to-br from-gray-900 via-gray-800 to-black text-white">
+    <div data-section="main-container" class="flex flex-col h-screen max-w-4xl mx-auto">
+        <header data-section="app-header" class="bg-gray-800 border-b border-gray-700 px-4 py-4 md:px-6">
+            <div class="flex justify-between items-center mb-4">
+                <h1 class="text-2xl md:text-3xl font-bold text-white">Grok AI Suite</h1>
+                <div class="text-sm text-gray-400 flex items-center gap-3">
+                    <span id="logStatus" class="text-xs text-gray-500 italic"></span>
+                    <span id="usageDisplay" class="font-semibold"></span>
+                </div>
+            </div>
+            <div class="flex gap-2 border-b border-gray-700 overflow-x-auto">
+                <button id="chatTab" class="tab-btn active px-4 py-2 font-semibold text-blue-400 border-b-2 border-blue-500 transition whitespace-nowrap" data-tab="chat">Chat</button>
+                <button id="imageTab" class="tab-btn px-4 py-2 font-semibold text-gray-400 hover:text-white transition whitespace-nowrap" data-tab="image">Image Generator</button>
+                <button id="videoTab" class="tab-btn px-4 py-2 font-semibold text-gray-400 hover:text-white transition whitespace-nowrap" data-tab="video">Video Generator</button>
+            </div>
+        </header>
+        <section id="chatSection" class="flex flex-col flex-1">
+            <main class="flex-1 overflow-y-auto px-4 py-6 md:px-6"><div id="messagesContainer" class="space-y-4"></div></main>
+            <section class="bg-gray-800 border-t border-gray-700 px-4 py-4 md:px-6">
+                <form id="chatForm" class="flex gap-3">
+                    <input type="text" id="userInput" placeholder="Ask Grok anything..." class="flex-1 bg-gray-700 text-white placeholder-gray-400 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 transition" required>
+                    <button type="submit" id="sendBtn" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-3 rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed">Send</button>
+                </form>
+            </section>
+        </section>
+        <section id="imageSection" class="flex flex-col flex-1 hidden">
+            <div class="flex-1 overflow-y-auto px-4 py-6 md:px-6">
+                <form id="imageForm" class="space-y-6">
+                    <div><label class="block text-sm font-semibold text-gray-300 mb-2">Image Prompt</label><textarea id="imagePrompt" placeholder="Describe the image..." class="w-full bg-gray-700 text-white placeholder-gray-400 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 transition resize-none" rows="4" required></textarea></div>
+                    <div><label class="block text-sm font-semibold text-gray-300 mb-2">AI Model</label><select id="imageModel" class="w-full bg-gray-700 text-white rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"><option value="openai">OpenAI GPT Image (gpt-image-2)</option><option value="xai">xAI Grok Image (grok-imagine-image)</option></select></div>
+                    <div id="openaiSizeContainer"><label class="block text-sm font-semibold text-gray-300 mb-2">Image Size</label><select id="imageSize" class="w-full bg-gray-700 text-white rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"><option value="1024x1024">1024x1024 (Square)</option><option value="1024x1536">1024x1536 (Tall)</option><option value="1536x1024">1536x1024 (Wide)</option></select></div>
+                    <div id="xaiAspectContainer" class="hidden"><label class="block text-sm font-semibold text-gray-300 mb-2">Aspect Ratio</label><select id="aspectRatio" class="w-full bg-gray-700 text-white rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"><option value="16:9">16:9</option><option value="4:3">4:3</option><option value="1:1">1:1</option><option value="9:16">9:16</option></select></div>
+                    <button type="submit" id="generateBtn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-3 rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed">Generate Image</button>
+                </form>
+                <div id="imageResult" class="mt-8 hidden"><h2 class="text-lg font-semibold text-gray-300 mb-4">Generated Image</h2><img id="generatedImage" alt="Generated" class="w-full rounded-lg border border-gray-700 shadow-lg"><p id="imagePromptDisplay" class="text-sm text-gray-400 mt-3 italic"></p></div>
+                <div id="imageLoading" class="mt-8 hidden text-center"><div class="inline-block"><div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500"></div><p class="text-gray-400 mt-3">Generating your image...</p></div></div>
+                <div id="imageError" class="mt-8 hidden bg-red-900 border border-red-700 text-red-100 px-4 py-3 rounded-lg"><p id="imageErrorText"></p></div>
+            </div>
+        </section>
+        <section id="videoSection" class="flex flex-col flex-1 hidden">
+            <div class="flex-1 overflow-y-auto px-4 py-6 md:px-6">
+                <form id="videoForm" class="space-y-6">
+                    <div><label class="block text-sm font-semibold text-gray-300 mb-2">Video Prompt</label><textarea id="videoPrompt" placeholder="Describe the video..." class="w-full bg-gray-700 text-white placeholder-gray-400 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 transition resize-none" rows="4" required></textarea></div>
+                    <div><label class="block text-sm font-semibold text-gray-300 mb-2">AI Model</label><select id="videoModel" class="w-full bg-gray-700 text-white rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"><option value="xai">xAI Grok Video (grok-imagine-video)</option></select></div>
+                    <div><label class="block text-sm font-semibold text-gray-300 mb-2">Aspect Ratio</label><select id="videoAspectRatio" class="w-full bg-gray-700 text-white rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"><option value="16:9">16:9</option><option value="4:3">4:3</option><option value="1:1">1:1</option><option value="9:16">9:16</option></select></div>
+                    <div><label class="block text-sm font-semibold text-gray-300 mb-2">Resolution</label><select id="videoResolution" class="w-full bg-gray-700 text-white rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"><option value="720p">720p (HD)</option><option value="480p">480p (SD)</option></select></div>
+                    <div><label class="block text-sm font-semibold text-gray-300 mb-2">Duration (seconds)</label><input type="number" id="videoDuration" min="1" max="15" value="6" class="w-full bg-gray-700 text-white rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"><p class="text-xs text-gray-400 mt-1">Between 1 and 15 seconds</p></div>
+                    <button type="submit" id="generateVideoBtn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-3 rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed">Generate Video</button>
+                </form>
+                <div id="videoResult" class="mt-8 hidden"><h2 class="text-lg font-semibold text-gray-300 mb-4">Generated Video</h2><video id="generatedVideo" controls class="w-full rounded-lg border border-gray-700 shadow-lg bg-black"></video><p id="videoPromptDisplay" class="text-sm text-gray-400 mt-3 italic"></p></div>
+                <div id="videoLoading" class="mt-8 hidden text-center"><div class="inline-block"><div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500"></div><p class="text-gray-400 mt-3" id="videoLoadingText">Generating your video...</p><p class="text-xs text-gray-500 mt-2">This may take a minute or two</p></div></div>
+                <div id="videoError" class="mt-8 hidden bg-red-900 border border-red-700 text-red-100 px-4 py-3 rounded-lg"><p id="videoErrorText"></p></div>
+            </div>
+        </section>
+    </div>
+    <div id="paywallModal" class="hidden fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50 px-4 py-6">
+        <div class="bg-gray-800 rounded-lg border border-gray-700 max-w-md w-full p-6 md:p-8">
+            <h2 class="text-2xl font-bold text-white mb-2">Upgrade Required</h2>
+            <p class="text-gray-400 mb-6">You've reached your free usage limit. Subscribe to continue using Grok AI Suite.</p>
+            <div class="bg-gray-900 rounded-lg p-4 mb-6 border border-gray-700">
+                <div class="text-sm text-gray-400 mb-3"><p class="mb-2"><strong>Free Tier Limits:</strong></p><ul class="space-y-1 text-xs"><li>• 100 chat messages</li><li>• 10 image generations</li><li>• 2 video generations</li></ul></div>
+                <div class="border-t border-gray-700 pt-3 mt-3"><p class="text-lg font-bold text-blue-400">$5 / month</p><p class="text-xs text-gray-500">Unlimited access to all features</p></div>
+            </div>
+            <form id="paywallForm" class="space-y-4">
+                <div><label class="block text-sm font-semibold text-gray-300 mb-2">Email Address</label><input type="email" id="paywallEmail" placeholder="your@email.com" class="w-full bg-gray-700 text-white placeholder-gray-400 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 transition" required></div>
+                <div><label class="block text-sm font-semibold text-gray-300 mb-2">Full Name (Optional)</label><input type="text" id="paywallName" placeholder="Your Name" class="w-full bg-gray-700 text-white placeholder-gray-400 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"></div>
+                <button type="submit" id="paywallSubmitBtn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-3 rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed">Subscribe for $5/month</button>
+                <button type="button" id="paywallCancelBtn" class="w-full bg-gray-700 hover:bg-gray-600 text-gray-300 font-semibold px-6 py-3 rounded-lg transition">Cancel</button>
+            </form>
+            <div id="paywallError" class="mt-4 hidden bg-red-900 border border-red-700 text-red-100 px-4 py-3 rounded-lg"><p id="paywallErrorText"></p></div>
+        </div>
+    </div>
+    <script>
+    (function() {
+        const proxy = document.querySelector('meta[name="llm-proxy-url"]')?.content;
+        const available = (document.querySelector('meta[name="llm-providers"]')?.content || '').split(',').filter(Boolean);
+        const LOG_WEBHOOK = document.querySelector('meta[name="log-webhook-url"]')?.content;
+        if (!proxy) { console.error('LLM proxy not available'); return; }
+
+        const logStatus = document.getElementById('logStatus');
+        function flashLogStatus(success) {
+            logStatus.textContent = success ? '✓ logged' : '⚠ log failed';
+            logStatus.style.color = success ? '#4ade80' : '#f87171';
+            setTimeout(() => { logStatus.textContent = ''; }, 2000);
+        }
+        async function logToSheet(role, message) {
+            if (!LOG_WEBHOOK) return;
+            const timestamp = new Date().toLocaleString('en-US', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+            try {
+                const res = await fetch(LOG_WEBHOOK, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ contactEmail: 'log@grokaisuite.app', data: { Timestamp: timestamp, Role: role, Message: message } })
+                });
+                flashLogStatus(res.ok);
+            } catch (err) {
+                console.warn('Sheet log failed:', err);
+                flashLogStatus(false);
+            }
+        }
+
+        const USAGE_LIMITS = { chats: 100, images: 10, videos: 2 };
+        const PAYMENT_AMOUNT_CENTS = 500;
+        let usageState = { chats: 0, images: 0, videos: 0, subscribed: false, videoResetCount: 0 };
+        function initializeUsageTracking() { const s = localStorage.getItem('grokUsageState'); if (s) usageState = JSON.parse(s); updateUsageDisplay(); }
+        function saveUsageState() { localStorage.setItem('grokUsageState', JSON.stringify(usageState)); updateUsageDisplay(); }
+        function updateUsageDisplay() {
+            const d = document.getElementById('usageDisplay');
+            if (usageState.subscribed) { d.textContent = '✓ Subscribed'; d.className = 'font-semibold text-green-400'; }
+            else { d.textContent = `Chats: ${Math.max(0,USAGE_LIMITS.chats-usageState.chats)} | Images: ${Math.max(0,USAGE_LIMITS.images-usageState.images)} | Videos: ${Math.max(0,USAGE_LIMITS.videos-usageState.videos)}`; d.className = 'font-semibold text-yellow-400'; }
+        }
+        function checkUsageLimit(type) { if (usageState.subscribed) return true; if (usageState[type] >= USAGE_LIMITS[type]) { showPaywall(type); return false; } return true; }
+        function incrementUsage(type) { if (!usageState.subscribed) { usageState[type]++; saveUsageState(); } }
+        function showPaywall(t) { const m = document.getElementById('paywallModal'); m.classList.remove('hidden'); m.setAttribute('data-feature', t); document.getElementById('paywallEmail').focus(); }
+        function hidePaywall() { const m = document.getElementById('paywallModal'); m.classList.add('hidden'); m.removeAttribute('data-feature'); document.getElementById('paywallError').classList.add('hidden'); }
+        function resetVideoLimitAfterPayment() { usageState.videos = 0; usageState.videoResetCount = (usageState.videoResetCount||0)+1; saveUsageState(); hidePaywall(); }
+        function handlePaywallSubmit(e) {
+            e.preventDefault();
+            const email = document.getElementById('paywallEmail').value.trim();
+            const name = document.getElementById('paywallName').value.trim();
+            const btn = document.getElementById('paywallSubmitBtn');
+            const errDiv = document.getElementById('paywallError');
+            const errTxt = document.getElementById('paywallErrorText');
+            if (!email) { errTxt.textContent = 'Email is required'; errDiv.classList.remove('hidden'); return; }
+            btn.disabled = true; btn.textContent = 'Processing...'; errDiv.classList.add('hidden');
+            if (typeof window.__processPayment === 'function') {
+                window.__processPayment({ amountCents: PAYMENT_AMOUNT_CENTS, email, productName: 'Grok AI Suite Monthly Subscription', productDescription: 'Unlimited access to chat, image generation, and video generation', name: name||undefined, quantity: 1 });
+                setTimeout(() => { resetVideoLimitAfterPayment(); }, 1000);
+            } else { errTxt.textContent = 'Payment system not available.'; errDiv.classList.remove('hidden'); btn.disabled = false; btn.textContent = 'Subscribe for $5/month'; }
+        }
+        function setupPaymentSuccessListener() {
+            const p = new URLSearchParams(window.location.search);
+            if (p.get('payment_success')==='true'||p.get('video_reset')==='true') { resetVideoLimitAfterPayment(); window.history.replaceState({},document.title,window.location.pathname); }
+            window.addEventListener('message', e => { if (e.data&&e.data.type==='PAYMENT_SUCCESS') resetVideoLimitAfterPayment(); });
+        }
+        document.getElementById('paywallForm').addEventListener('submit', handlePaywallSubmit);
+        document.getElementById('paywallCancelBtn').addEventListener('click', hidePaywall);
+        setupPaymentSuccessListener();
+
+        function setupTabs() {
+            const secs = { chat: document.getElementById('chatSection'), image: document.getElementById('imageSection'), video: document.getElementById('videoSection') };
+            const tabs = { chat: document.getElementById('chatTab'), image: document.getElementById('imageTab'), video: document.getElementById('videoTab') };
+            const foci = { chat: ()=>document.getElementById('userInput').focus(), image: ()=>document.getElementById('imagePrompt').focus(), video: ()=>document.getElementById('videoPrompt').focus() };
+            function switchTo(k) {
+                Object.keys(secs).forEach(x => { secs[x].classList.toggle('hidden',x!==k); tabs[x].classList.toggle('text-blue-400',x===k); tabs[x].classList.toggle('border-b-2',x===k); tabs[x].classList.toggle('border-blue-500',x===k); tabs[x].classList.toggle('text-gray-400',x!==k); });
+                foci[k]();
+            }
+            Object.keys(tabs).forEach(k => tabs[k].addEventListener('click', ()=>switchTo(k)));
+        }
+        function setupImageModelSelector() {
+            document.getElementById('imageModel').addEventListener('change', e => {
+                document.getElementById('openaiSizeContainer').classList.toggle('hidden', e.target.value!=='openai');
+                document.getElementById('xaiAspectContainer').classList.toggle('hidden', e.target.value==='openai');
+            });
+        }
+
+        // CHAT
+        const chatForm = document.getElementById('chatForm');
+        const userInput = document.getElementById('userInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const messagesContainer = document.getElementById('messagesContainer');
+        let messages = [];
+        function addChatMessage(text, role) {
+            const d = document.createElement('div'); d.className = `flex ${role==='user'?'justify-end':'justify-start'}`;
+            const b = document.createElement('div'); b.className = `max-w-xs md:max-w-md lg:max-w-lg px-4 py-3 rounded-lg ${role==='user'?'bg-blue-600 text-white rounded-br-none':'bg-gray-700 text-gray-100 rounded-bl-none'}`;
+            b.textContent = text; d.appendChild(b); messagesContainer.appendChild(d); messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+        async function sendChatMessage() {
+            const userText = userInput.value.trim(); if (!userText) return;
+            if (!checkUsageLimit('chats')) return;
+            if (available.indexOf('xai')===-1) { addChatMessage('Error: xAI provider not available','assistant'); return; }
+            addChatMessage(userText,'user'); messages.push({role:'user',content:userText}); incrementUsage('chats');
+            logToSheet('user', userText);
+            userInput.value=''; sendBtn.disabled=true; userInput.disabled=true;
+            const ld = document.createElement('div'); ld.className='flex justify-start';
+            const lb = document.createElement('div'); lb.className='bg-gray-700 text-gray-400 px-4 py-3 rounded-lg rounded-bl-none'; lb.textContent='Grok is thinking...';
+            ld.appendChild(lb); messagesContainer.appendChild(ld); messagesContainer.scrollTop=messagesContainer.scrollHeight;
+            try {
+                const resp = await fetch(proxy+'/xai', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({model:'grok-4.3',messages,max_tokens:1024}) });
+                if (!resp.ok) throw new Error(`API error ${resp.status}: ${await resp.text()}`);
+                const data = await resp.json();
+                const assistantText = data.choices?.[0]?.message?.content || 'No response from Grok';
+                ld.remove(); addChatMessage(assistantText,'assistant'); messages.push({role:'assistant',content:assistantText});
+                logToSheet('assistant', assistantText);
+            } catch(err) {
+                ld.remove(); const em=`Error: ${err.message}`; addChatMessage(em,'assistant');
+                logToSheet('assistant', em);
+            } finally { sendBtn.disabled=false; userInput.disabled=false; userInput.focus(); }
+        }
+        chatForm.addEventListener('submit', e=>{e.preventDefault();sendChatMessage();});
+
+        // IMAGE
+        async function generateImage() {
+            const prompt = document.getElementById('imagePrompt').value.trim();
+            const model = document.getElementById('imageModel').value;
+            if (!prompt) return;
+            if (!checkUsageLimit('images')) return;
+            if (model==='openai'&&available.indexOf('openai')===-1) { showImageError('OpenAI provider not available'); return; }
+            if (model==='xai'&&available.indexOf('xai')===-1) { showImageError('xAI provider not available'); return; }
+            document.getElementById('generateBtn').disabled=true;
+            document.getElementById('imageLoading').classList.remove('hidden');
+            document.getElementById('imageResult').classList.add('hidden');
+            document.getElementById('imageError').classList.add('hidden');
+            incrementUsage('images');
+            try {
+                let imageUrl;
+                if (model==='openai') {
+                    const size = document.getElementById('imageSize').value;
+                    const r = await fetch(proxy+'/openai/images/generations',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'gpt-image-2',prompt,size,quality:'auto',n:1})});
+                    if (!r.ok) throw new Error(`OpenAI API error ${r.status}: ${await r.text()}`);
+                    const d = await r.json(); imageUrl = 'data:image/png;base64,'+d.data[0].b64_json;
+                } else {
+                    const ar = document.getElementById('aspectRatio').value;
+                    const r = await fetch(proxy+'/xai/images/generations',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'grok-imagine-image',prompt,aspect_ratio:ar,n:1,response_format:'b64_json'})});
+                    if (!r.ok) throw new Error(`xAI API error ${r.status}: ${await r.text()}`);
+                    const d = await r.json(); imageUrl = 'data:image/png;base64,'+d.data[0].b64_json;
+                }
+                document.getElementById('generatedImage').src = imageUrl;
+                document.getElementById('imagePromptDisplay').textContent = `Prompt: ${prompt}`;
+                document.getElementById('imageResult').classList.remove('hidden');
+                document.getElementById('imageLoading').classList.add('hidden');
+                logToSheet('image', `Model: ${model} | Prompt: ${prompt}`);
+            } catch(err) {
+                document.getElementById('imageErrorText').textContent = err.message;
+                document.getElementById('imageError').classList.remove('hidden');
+                document.getElementById('imageLoading').classList.add('hidden');
+                logToSheet('image-error', `Model: ${model} | Prompt: ${prompt} | Error: ${err.message}`);
+            } finally { document.getElementById('generateBtn').disabled=false; }
+        }
+        document.getElementById('imageForm').addEventListener('submit', e=>{e.preventDefault();generateImage();});
+
+        // VIDEO
+        async function generateVideo() {
+            const prompt = document.getElementById('videoPrompt').value.trim();
+            const aspectRatio = document.getElementById('videoAspectRatio').value;
+            const resolution = document.getElementById('videoResolution').value;
+            const duration = parseInt(document.getElementById('videoDuration').value);
+            if (!prompt) return;
+            if (!checkUsageLimit('videos')) return;
+            if (available.indexOf('xai')===-1) { document.getElementById('videoErrorText').textContent='xAI provider not available'; document.getElementById('videoError').classList.remove('hidden'); return; }
+            if (duration<1||duration>15) { document.getElementById('videoErrorText').textContent='Duration must be between 1 and 15 seconds'; document.getElementById('videoError').classList.remove('hidden'); return; }
+            document.getElementById('generateVideoBtn').disabled=true;
+            document.getElementById('videoLoading').classList.remove('hidden');
+            document.getElementById('videoResult').classList.add('hidden');
+            document.getElementById('videoError').classList.add('hidden');
+            incrementUsage('videos');
+            try {
+                const sr = await fetch(proxy+'/xai/videos/generations',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'grok-imagine-video',prompt,aspect_ratio:aspectRatio,resolution,duration})});
+                if (!sr.ok) throw new Error(`xAI API error ${sr.status}: ${await sr.text()}`);
+                const sd = await sr.json(); const requestId = sd.request_id;
+                if (!requestId) throw new Error('No request ID returned');
+                document.getElementById('videoLoadingText').textContent='Generating your video... (polling for completion)';
+                // Poll for completion
+                const maxAttempts=120; let attempts=0;
+                let videoUrl=null;
+                while (attempts<maxAttempts) {
+                    await new Promise(res=>setTimeout(res,5000)); attempts++;
+                    const pr = await fetch(proxy+'/xai/videos/'+requestId,{method:'GET',headers:{'Content-Type':'application/json'}});
+                    if (!pr.ok) throw new Error(`Status check failed: ${pr.status}`);
+                    const pd = await pr.json();
+                    if (pd.status==='done') { videoUrl=pd.video?.url; if (!videoUrl) throw new Error('No video URL in response'); break; }
+                    else if (pd.status==='failed') throw new Error('Video generation failed: '+(pd.error||'Unknown error'));
+                    document.getElementById('videoLoadingText').textContent=`Generating your video... (${attempts*5}s elapsed)`;
+                }
+                if (!videoUrl) throw new Error('Video generation timeout');
+                document.getElementById('generatedVideo').src=videoUrl;
+                document.getElementById('videoPromptDisplay').textContent=`Prompt: ${prompt}`;
+                document.getElementById('videoResult').classList.remove('hidden');
+                document.getElementById('videoLoading').classList.add('hidden');
+                logToSheet('video', `Prompt: ${prompt} | Duration: ${duration}s | Aspect: ${aspectRatio} | Res: ${resolution}`);
+            } catch(err) {
+                document.getElementById('videoErrorText').textContent=err.message;
+                document.getElementById('videoError').classList.remove('hidden');
+                document.getElementById('videoLoading').classList.add('hidden');
+                logToSheet('video-error', `Prompt: ${prompt} | Error: ${err.message}`);
+            } finally { document.getElementById('generateVideoBtn').disabled=false; }
+        }
+        document.getElementById('videoForm').addEventListener('submit', e=>{e.preventDefault();generateVideo();});
+
+        initializeUsageTracking();
+        setupTabs();
+        setupImageModelSelector();
+        userInput.focus();
+    })();
+    </script>
+</body>
+</html>
